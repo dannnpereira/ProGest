@@ -2,7 +2,7 @@
 
 Telas do **site da Amaral Alambrados** e do **painel ProGest (ERP)** como estão hoje, com os dados de demonstração (`DEMO_DADOS=true`). Todos os clientes, pedidos e valores são fictícios.
 
-Capturadas em 26/11/2026, na resolução de 1440 × 900 (celular: 390 × 844).
+Capturadas em 26/11/2026 com a tela do computador em 1440 × 900 e a do celular em 390 × 844. As páginas mais longas (configurador, produção, produtos e valores e as abas do financeiro) foram capturadas inteiras, por isso são mais altas que 900 px. As de celular estão em densidade 2x (780 × 1688 pixels).
 
 ## Site da Amaral Alambrados
 
