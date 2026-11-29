@@ -45,30 +45,72 @@ merge na main ─► Action ─► Docker Hub (<conta>/progest-frontend, <conta>
 
 ## 1. Criar a EC2 (console da AWS)
 
-1. **EC2 → Launch instance**
-   - Nome: `progest`
-   - Imagem (AMI): **Ubuntu Server 24.04 LTS**
-   - Tipo: **t3.small** (2 GB de RAM). O `t3.micro` também funciona graças ao swap, mas o build fica bem mais lento.
-   - Key pair: crie uma chave (`progest.pem`) e **guarde o arquivo**: sem ele não há acesso por SSH.
-   - Armazenamento: 20 GB gp3.
-2. **Security group** (regras de entrada):
-   | Tipo | Porta | Origem |
-   |---|---|---|
-   | SSH | 22 | **My IP** (só o seu IP) |
-   | HTTP | 80 | 0.0.0.0/0 |
-   | HTTPS | 443 | 0.0.0.0/0 (só se for usar domínio) |
+Os nomes abaixo são os do console em português (entre parênteses, em inglês).
 
-   **Não** abra as portas 8081 nem 8080.
-3. **Elastic IP:** EC2 → Elastic IPs → *Allocate* → *Associate* com a instância.
-   Assim o endereço do site não muda quando a instância reinicia.
+1. **EC2 → Instâncias → Executar instâncias** (*Launch instances*)
+   - **Nome:** `progest`
+   - **AMI:** em *Início rápido*, clique em **Ubuntu** e escolha **Ubuntu Server 24.04 LTS**.
+     Confira o nome antes de seguir: o console às vezes sugere uma versão mais nova (ex.: 26.04),
+     e o guia foi testado na 24.04.
+   - **Tipo de instância:** **t3.small** (2 vCPU, 2 GB de RAM). O `t3.micro` também funciona graças ao swap, mas o build fica bem mais lento.
+   - **Par de chaves:** *Criar novo par de chaves* → nome `progest`, tipo RSA, formato **.pem**.
+     O navegador baixa o `progest.pem` (normalmente em `Downloads`). **Guarde o arquivo**: sem ele não há acesso por SSH.
+   - **Configurações de rede → Firewall (grupos de segurança):** *Criar grupo de segurança*, com estas regras de entrada:
+     | Tipo | Porta | Tipo de origem |
+     |---|---|---|
+     | SSH | 22 | **Meu IP** (*My IP*) |
+     | HTTP | 80 | **Qualquer lugar** (*Anywhere*, `0.0.0.0/0`) |
+     | HTTPS | 443 | Qualquer lugar (só se for usar domínio) |
+
+     Por padrão o console cria a regra de SSH com *Qualquer lugar*: troque para **Meu IP**.
+     A regra de HTTP é adicionada em *Adicionar regra de grupo de segurança*. Confira se a origem
+     ficou preenchida (`0.0.0.0/0`), e não *Personalizado* vazio. O aviso amarelo sobre `0.0.0.0/0`
+     é esperado na regra de HTTP: o site precisa ser público.
+
+     **Não** abra as portas 8081 nem 8080.
+   - **Configurar armazenamento:** troque os 8 GiB padrão por **20 GiB gp3**. Com 8 GiB o disco
+     enche com as imagens do Docker.
+   - **Executar instância.**
+2. **Elastic IP** (para o endereço do site não mudar quando a instância reinicia):
+   1. EC2 → **Rede e segurança → IPs elásticos** → **Alocar endereço IP elástico** → **Alocar**.
+   2. Marque o IP criado → **Ações → Associar endereço IP elástico** → Tipo de recurso **Instância**,
+      escolha a instância `progest` → **Associar**.
+   3. Em **Instâncias**, o *Endereço IPv4 público* da `progest` deve ser o Elastic IP e o estado, **Executando**.
+
+   Alocar sem associar **não basta**: o SSH e o site dão *timeout*. Se um dia apagar a instância,
+   libere o IP também (**Ações → Liberar**), senão ele passa a ser cobrado.
 
 ## 2. Preparar a instância (uma vez só)
 
-No seu computador (PowerShell), na pasta onde está o `progest.pem`:
+### Chave SSH no Windows (uma vez só)
+
+O SSH do Windows recusa uma chave que outros usuários consigam ler (erro `UNPROTECTED PRIVATE KEY FILE`
+ou `bad permissions`). No PowerShell, guarde a chave em `.ssh` e deixe só você com acesso:
 
 ```powershell
-ssh -i progest.pem ubuntu@SEU_ELASTIC_IP
+mkdir $HOME\.ssh -Force
+copy $HOME\Downloads\progest.pem $HOME\.ssh\progest.pem
+icacls $HOME\.ssh\progest.pem /inheritance:r /grant:r "$($env:USERNAME):R"
 ```
+
+### Conectar
+
+```powershell
+ssh -i $HOME\.ssh\progest.pem ubuntu@SEU_ELASTIC_IP
+```
+
+Na primeira vez ele pergunta *Are you sure you want to continue connecting (yes/no)?*: digite `yes`.
+O usuário é sempre `ubuntu` (não `ec2-user` nem `root`).
+
+O botão **Conectar** do console (EC2 Instance Connect) **não** funciona com a regra de SSH em *Meu IP*,
+porque essa conexão sai dos servidores da AWS, não do seu computador. Use o PowerShell. Se quiser o botão,
+adicione no grupo de segurança uma regra SSH com origem na lista de prefixos
+`com.amazonaws.<região>.ec2-instance-connect` (ex.: `com.amazonaws.us-east-2.ec2-instance-connect`).
+Em contas com permissões restritas, só o administrador da conta consegue editar o grupo de segurança.
+
+Problemas comuns veja em [Problemas de conexão](#problemas-de-conexão).
+
+### Instalar o Docker
 
 Dentro da EC2:
 
@@ -81,19 +123,50 @@ exit                       # saia e entre de novo no SSH
 
 ## 3. Subir o projeto
 
+Entre de novo no SSH e crie o `.env`:
+
 ```bash
 cd ProGest
 cp .env.example .env
-nano .env                  # preencha DOCKERHUB_USUARIO e troque DB_PASSWORD e ADMIN_SENHA por senhas fortes
-                           # (salvar: Ctrl+O, Enter, Ctrl+X)
-docker compose pull        # baixa as imagens do Docker Hub
-docker compose up -d
+chmod 600 .env             # só o usuário ubuntu lê as senhas
+nano .env                  # salvar: Ctrl+O, Enter, Ctrl+X
 ```
 
-Para a apresentação, coloque `DEMO_DADOS=true` no `.env` antes do `up`: o banco começa com
-clientes, pedidos e o financeiro de exemplo (só na primeira vez de cada banco).
+No `.env`, preencha:
 
-Em um ou dois minutos o backend termina de iniciar. Depois, acesse:
+| Variável | Valor |
+|---|---|
+| `DOCKERHUB_USUARIO` | a conta do Docker Hub (passo 0) ou `local`, se for gerar as imagens na EC2 |
+| `DB_PASSWORD` | senha forte. **Fica fixa** depois que o banco é criado: não troque depois |
+| `ADMIN_SENHA` | senha do ERP (mínimo 8 caracteres) |
+| `SITE_URL` | `http://SEU_ELASTIC_IP` (vai no link de recuperação de senha) |
+| `DEMO_DADOS` | `true` para a apresentação (opcional, veja abaixo) |
+
+Depois, **um** dos dois caminhos:
+
+```bash
+# A) Com Docker Hub configurado (passo 0): baixa as imagens prontas, leva segundos
+docker compose pull && docker compose up -d
+
+# B) Sem Docker Hub (DOCKERHUB_USUARIO=local): gera as imagens na própria EC2
+docker compose up -d --build
+```
+
+Para saber se o Docker Hub está configurado: na aba **Actions** do GitHub, uma execução de
+*Publicar imagens no Docker Hub* que termina verde em poucos segundos **pulou** a publicação
+(faltam os secrets do passo 0). Nesse caso, use o caminho B.
+
+Para a apresentação, coloque `DEMO_DADOS=true` no `.env` antes do `up`: o banco começa com
+clientes, pedidos e o financeiro de exemplo (só na primeira vez de cada banco). Para os clientes
+de exemplo conseguirem entrar no site, defina também `DEMO_SENHA` (mínimo 8 caracteres).
+
+Para acompanhar o backend iniciando:
+
+```bash
+docker compose logs -f backend   # espere "Started BackendApiApplication", depois Ctrl+C
+```
+
+Em um ou dois minutos o backend termina de iniciar. Depois, acesse (com `http://`, não `https://`):
 
 - Site: `http://SEU_ELASTIC_IP/`
 - Login do cliente: `http://SEU_ELASTIC_IP/login`
@@ -125,8 +198,14 @@ docker image prune -f      # apaga as imagens antigas (libera disco)
 (o número aparece na lista da aba Actions). Ponha, por exemplo, `VERSAO=v42` no `.env` e rode
 `docker compose pull && docker compose up -d`. Para voltar à última, `VERSAO=latest`.
 
-**Sem Docker Hub** (Action com problema, ou para testar uma mudança que não está na `main`):
-`docker compose up -d --build` gera as imagens na própria EC2, como antes (de 5 a 15 minutos).
+**Sem Docker Hub** (`DOCKERHUB_USUARIO=local`, Action com problema, ou para testar uma mudança que não está na `main`):
+
+```bash
+cd ProGest
+git pull
+docker compose up -d --build   # gera as imagens na própria EC2 (de 5 a 15 minutos)
+docker image prune -f
+```
 
 Os dados do banco **não** são apagados. Nunca rode `docker compose down -v`: o `-v` apaga o volume do banco.
 
@@ -145,8 +224,19 @@ Para rodar todo dia às 3h: `crontab -e` e adicione:
 Para baixar um backup para o seu computador:
 
 ```powershell
-scp -i progest.pem ubuntu@SEU_ELASTIC_IP:~/ProGest/backups/ARQUIVO.tar.gz .
+scp -i $HOME\.ssh\progest.pem ubuntu@SEU_ELASTIC_IP:~/ProGest/backups/ARQUIVO.tar.gz .
 ```
+
+## Problemas de conexão
+
+| Sintoma | Causa e solução |
+|---|---|
+| `Connection timed out` no SSH | (1) O Elastic IP foi alocado mas não **associado** à instância (passo 1.2). (2) Seu IP mudou (outra rede, VPN, 4G): a regra de SSH só aceita o IP de quando ela foi criada. Edite a regra para *Meu IP* de novo, ou peça ao administrador da conta. |
+| `UNPROTECTED PRIVATE KEY FILE` / `bad permissions` | Rode o `icacls` de [Chave SSH no Windows](#chave-ssh-no-windows-uma-vez-só). |
+| `Permission denied (publickey)` | Usuário errado (use `ubuntu@`) ou chave errada (`-i` precisa apontar para o `.pem` do par escolhido na criação). |
+| `ssh não é reconhecido como comando` | Use `C:\Windows\System32\OpenSSH\ssh.exe` no lugar de `ssh`. |
+| Botão **Conectar** do console: *Falha ao conectar à sua instância* | Esperado com SSH em *Meu IP*. Use o PowerShell ou veja [Conectar](#conectar). |
+| Site não abre, mas o SSH funciona | Falta a regra HTTP 80 `0.0.0.0/0`, ou o endereço foi digitado com `https://`. Na EC2, `docker compose ps` mostra se os containers estão de pé. |
 
 ## Conta de estudante (AWS Academy Learner Lab)
 
