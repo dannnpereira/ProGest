@@ -6,3 +6,11 @@ backups/
 
 # Configuracao local do backend (senha do ERP)
 backend/Backend_api/src/main/resources/local.properties
+
+# Bancos H2 locais (cada um tem o seu; nunca vao para o git)
+*.mv.db
+*.lock.db
+*.trace.db
+
+# Dependencias instaladas pelo npm (cada pasta reinstala com npm install)
+node_modules/

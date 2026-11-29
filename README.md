@@ -44,6 +44,7 @@ O endereço é um Elastic IP: não muda quando a instância reinicia. O site est
 
 | Documento | Conteúdo |
 |---|---|
+| [Documentação inicial (PDF)](docs/PROGEST.pdf) | Primeira documentação do projeto (setembro de 2026) |
 | [Diagrama de casos de uso](docs/diagrama-casos-de-uso.md) | Atores, casos de uso e regras (Mermaid e PlantUML) |
 | [Diagrama do banco de dados](docs/diagrama-banco-de-dados.md) | DER das tabelas atuais, ciclo de vida do pedido e tabelas antigas |
 | [Prototipação no Stitch](docs/prototipacao-stitch.md) | Prompts de todas as telas (atuais e novas) |
