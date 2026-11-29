@@ -44,6 +44,9 @@ O endereço é um Elastic IP: não muda quando a instância reinicia. O site est
 
 | Documento | Conteúdo |
 |---|---|
+| [Documentação oficial (PDF)](docs/documentacao/progest-documentacao-oficial.pdf) | Projeto integrador completo: requisitos, front-end, back-end e API, sistema desenvolvido e diagramas |
+| [Documentação do front-end (PDF)](docs/documentacao/progest-documentacao-front-end.pdf) | Site e painel: arquitetura Angular, rotas, identidade visual, acessibilidade e telas |
+| [Back-end e banco de dados (PDF)](docs/documentacao/progest-back-end-e-banco-de-dados.pdf) | API, autenticação, regras de negócio, modelo e tabelas do banco |
 | [Diagrama de casos de uso](docs/diagrama-casos-de-uso.md) | Atores, casos de uso e regras (Mermaid e PlantUML) |
 | [Diagrama do banco de dados](docs/diagrama-banco-de-dados.md) | DER das tabelas atuais, ciclo de vida do pedido e tabelas antigas |
 | [Prototipação no Stitch](docs/prototipacao-stitch.md) | Prompts de todas as telas (atuais e novas) |
