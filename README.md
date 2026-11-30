@@ -10,6 +10,12 @@ Site (cliente) ──┐
 ERP (fábrica) ───┘
 ```
 
+| Site da Amaral | Painel ProGest (ERP) |
+|---|---|
+| ![Página inicial do site](docs/prints/site-01-inicio.png) | ![Aprovação no ERP](docs/prints/erp-02-aprovacao.png) |
+
+Veja [todas as telas](docs/prints/README.md).
+
 ## No ar
 
 O projeto roda em uma EC2 da AWS, com Docker Compose (Nginx + API + banco H2 em volume):
@@ -44,6 +50,7 @@ O endereço é um Elastic IP: não muda quando a instância reinicia. O site est
 
 | Documento | Conteúdo |
 |---|---|
+| [Prints do sistema](docs/prints/README.md) | Todas as telas do site e do ERP com os dados de demonstração |
 | [Diagrama de casos de uso](docs/diagrama-casos-de-uso.md) | Atores, casos de uso e regras (Mermaid e PlantUML) |
 | [Diagrama do banco de dados](docs/diagrama-banco-de-dados.md) | DER das tabelas atuais, ciclo de vida do pedido e tabelas antigas |
 | [Prototipação no Stitch](docs/prototipacao-stitch.md) | Prompts de todas as telas (atuais e novas) |
