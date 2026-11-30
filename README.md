@@ -10,6 +10,17 @@ Site (cliente) ──┐
 ERP (fábrica) ───┘
 ```
 
+## No ar
+
+O projeto roda em uma EC2 da AWS, com Docker Compose (Nginx + API + banco H2 em volume):
+
+| | Endereço |
+|---|---|
+| Site | http://3.131.112.22/ |
+| ERP | http://3.131.112.22/erp/ |
+
+O endereço é um Elastic IP: não muda quando a instância reinicia. O site está em HTTP (sem domínio, não há HTTPS).
+
 ## O que o sistema faz
 
 **Site da Amaral** ([`progest/`](progest/))
@@ -36,7 +47,7 @@ ERP (fábrica) ───┘
 | [Diagrama de casos de uso](docs/diagrama-casos-de-uso.md) | Atores, casos de uso e regras (Mermaid e PlantUML) |
 | [Diagrama do banco de dados](docs/diagrama-banco-de-dados.md) | DER das tabelas atuais, ciclo de vida do pedido e tabelas antigas |
 | [Prototipação no Stitch](docs/prototipacao-stitch.md) | Prompts de todas as telas (atuais e novas) |
-| [Deploy na AWS (EC2)](deploy/README.md) | Docker Hub, EC2, atualização e backup |
+| [Deploy na AWS (EC2)](deploy/README.md) | Criação da EC2, SSH, subir com ou sem Docker Hub, atualização, backup e problemas de conexão |
 | [Backend no Render e sites na Vercel](deploy/RENDER.md) | Publicação do backend e ligação dos sites |
 | [Banco no Supabase](deploy/SUPABASE.md) | Criação e conexão do PostgreSQL |
 
@@ -93,7 +104,8 @@ cd erp && npm test                      # ERP
 | `SITE_URL` | Endereço público do site, usado no link de nova senha |
 | `BREVO_API_KEY`, `MAIL_FROM` | E-mail de nova senha pela API da Brevo, remetente confirmado na Brevo. **É o que funciona no Render gratuito**, que bloqueia SMTP |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Alternativa por SMTP (computador, EC2 ou Render pago). Sem e-mail configurado, o administrador gera o link pelo ERP |
-| `DB_PASSWORD`, `DOCKERHUB_USUARIO`, `VERSAO` | Deploy com Docker na EC2 (ver [`.env.example`](.env.example)) |
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | Banco. Sem `DB_URL`, H2 em arquivo; com uma URL `jdbc:postgresql://…`, Postgres (Supabase) |
+| `DOCKERHUB_USUARIO`, `VERSAO` | Imagens do Docker na EC2. `DOCKERHUB_USUARIO=local` gera as imagens na própria EC2 (ver [`.env.example`](.env.example)) |
 
 ## Como contribuir
 
