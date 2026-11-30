@@ -10,6 +10,12 @@ Site (cliente) ──┐
 ERP (fábrica) ───┘
 ```
 
+| Site da Amaral | Painel ProGest (ERP) |
+|---|---|
+| ![Página inicial do site](docs/prints/site-01-inicio.png) | ![Aprovação no ERP](docs/prints/erp-02-aprovacao.png) |
+
+Veja [todas as telas](docs/prints/README.md).
+
 ## No ar
 
 O projeto roda em uma EC2 da AWS, com Docker Compose (Nginx + API + banco H2 em volume):
@@ -47,6 +53,7 @@ O endereço é um Elastic IP: não muda quando a instância reinicia. O site est
 | [Documentação oficial (PDF)](docs/documentacao/progest-documentacao-oficial.pdf) | Projeto integrador completo: requisitos, front-end, back-end e API, sistema desenvolvido e diagramas |
 | [Documentação do front-end (PDF)](docs/documentacao/progest-documentacao-front-end.pdf) | Site e painel: arquitetura Angular, rotas, identidade visual, acessibilidade e telas |
 | [Back-end e banco de dados (PDF)](docs/documentacao/progest-back-end-e-banco-de-dados.pdf) | API, autenticação, regras de negócio, modelo e tabelas do banco |
+| [Prints do sistema](docs/prints/README.md) | Todas as telas do site e do ERP com os dados de demonstração |
 | [Diagrama de casos de uso](docs/diagrama-casos-de-uso.md) | Atores, casos de uso e regras (Mermaid e PlantUML) |
 | [Diagrama do banco de dados](docs/diagrama-banco-de-dados.md) | DER das tabelas atuais, ciclo de vida do pedido e tabelas antigas |
 | [Prototipação no Stitch](docs/prototipacao-stitch.md) | Prompts de todas as telas (atuais e novas) |
@@ -105,7 +112,8 @@ cd erp && npm test                      # ERP
 | `DEMO_DADOS`, `DEMO_SENHA` | Dados fictícios para a apresentação (uma vez por banco) |
 | `CORS_ORIGENS` | Endereços dos sites que podem chamar a API |
 | `SITE_URL` | Endereço público do site, usado no link de nova senha |
-| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | SMTP do e-mail de nova senha (opcional: sem ele, o administrador gera o link pelo ERP) |
+| `BREVO_API_KEY`, `MAIL_FROM` | E-mail de nova senha pela API da Brevo, remetente confirmado na Brevo. **É o que funciona no Render gratuito**, que bloqueia SMTP |
+| `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | Alternativa por SMTP (computador, EC2 ou Render pago). Sem e-mail configurado, o administrador gera o link pelo ERP |
 | `DB_URL`, `DB_USER`, `DB_PASSWORD` | Banco. Sem `DB_URL`, H2 em arquivo; com uma URL `jdbc:postgresql://…`, Postgres (Supabase) |
 | `DOCKERHUB_USUARIO`, `VERSAO` | Imagens do Docker na EC2. `DOCKERHUB_USUARIO=local` gera as imagens na própria EC2 (ver [`.env.example`](.env.example)) |
 
