@@ -3,8 +3,10 @@
 progest.admin.senha=troque-esta-senha
 
 # Opcional: funcionario do ERP (so ve Producao e Entregas)
+# Acentos nos valores: escreva \u00e1 (a agudo), \u00e9 (e agudo), \u00ed (i agudo), \u00f3 (o agudo), \u00fa (u agudo),
+# \u00e3 (a til), \u00f5 (o til), \u00e7 (c cedilha). Escrito direto, o acento aparece quebrado na tela.
 progest.funcionario.email=funcionario@exemplo.com
-progest.funcionario.nome=Funcionário
+progest.funcionario.nome=Funcion\u00e1rio
 progest.funcionario.senha=troque-esta-senha
 
 # Opcional: dados ficticios para apresentacao (clientes e pedidos em todas as etapas).

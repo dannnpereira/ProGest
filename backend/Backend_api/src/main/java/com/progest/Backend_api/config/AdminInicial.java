@@ -103,8 +103,13 @@ public class AdminInicial implements SmartInitializingSingleton {
         if (u == null) {
             repository.save(new UsuarioErp(c.nome(), c.email(), encoder.encode(c.senha()), c.perfil()));
             log.info("Usuario do ERP criado ({}): {}", c.perfil(), c.email());
-        } else if (!u.isAtivo() || u.getPerfil() != c.perfil() || !encoder.matches(c.senha(), u.getSenhaHash())) {
-            u.setSenhaHash(encoder.encode(c.senha()));
+        } else if (!u.isAtivo() || u.getPerfil() != c.perfil() || !c.nome().equals(u.getNome())
+                || !encoder.matches(c.senha(), u.getSenhaHash())) {
+            // O nome tambem e atualizado: corrige, por exemplo, um "FuncionÃ¡rio" gravado antes
+            if (!encoder.matches(c.senha(), u.getSenhaHash())) {
+                u.setSenhaHash(encoder.encode(c.senha()));
+            }
+            u.setNome(c.nome());
             u.setPerfil(c.perfil());
             u.setAtivo(true);
             repository.save(u);

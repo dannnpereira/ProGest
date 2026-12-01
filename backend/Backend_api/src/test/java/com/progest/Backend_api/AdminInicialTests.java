@@ -61,4 +61,14 @@ class AdminInicialTests {
         iniciar("amaralalambrados109@gmail.com", "curta");
         assertEquals(0, repo.count());
     }
+
+    @Test
+    void corrigeONomeGravadoComAcentoQuebrado() throws Exception {
+        repo.save(new UsuarioErp("FuncionÃ¡rio", "func@exemplo.com", bcrypt.encode("senha-func-1")));
+        new AdminInicial(repo, "amaralalambrados109@gmail.com", "Administrador", "senha-de-teste-1",
+                "func@exemplo.com", "Funcionário", "senha-func-1").garantirAdmin();
+        UsuarioErp func = buscar("func@exemplo.com");
+        assertEquals("Funcionário", func.getNome());
+        assertTrue(bcrypt.matches("senha-func-1", func.getSenhaHash()));
+    }
 }
