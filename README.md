@@ -18,14 +18,26 @@ Veja [todas as telas](docs/prints/README.md).
 
 ## No ar
 
-O projeto roda em uma EC2 da AWS, com Docker Compose (Nginx + API + banco H2 em volume):
+O projeto está publicado de duas formas.
+
+**Vercel + Render** (com HTTPS):
+
+| | Endereço |
+|---|---|
+| Site da Amaral Alambrados | https://progest-beryl.vercel.app |
+| Painel ProGest (ERP) | https://pro-gest-rho.vercel.app |
+| API (Render) | https://progest-backend-n2g6.onrender.com |
+
+O Render gratuito desliga a API depois de um tempo sem uso: o primeiro acesso pode levar cerca de 30 segundos. Para conferir se ela está no ar, abra [`/api/saude`](https://progest-backend-n2g6.onrender.com/api/saude). Detalhes em [deploy/RENDER.md](deploy/RENDER.md).
+
+**AWS EC2**, com Docker Compose (Nginx + API + banco H2 em volume):
 
 | | Endereço |
 |---|---|
 | Site | http://3.131.112.22/ |
 | ERP | http://3.131.112.22/erp/ |
 
-O endereço é um Elastic IP: não muda quando a instância reinicia. O site está em HTTP (sem domínio, não há HTTPS).
+O endereço da EC2 é um Elastic IP: não muda quando a instância reinicia. Ele está em HTTP (sem domínio, não há HTTPS). Detalhes em [deploy/README.md](deploy/README.md).
 
 ## O que o sistema faz
 
