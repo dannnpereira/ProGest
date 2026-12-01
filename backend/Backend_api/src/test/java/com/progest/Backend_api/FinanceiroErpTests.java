@@ -31,7 +31,8 @@ class FinanceiroErpTests {
     @Autowired PedidoClienteService pedidos;
     @Autowired ClienteRepository clientes;
 
-    private static final LocalDate HOJE = LocalDate.now();
+    // Mesmo fuso do servico: no CI (UTC), depois das 21h de Brasilia LocalDate.now() ja e amanha
+    private static final LocalDate HOJE = LocalDate.now(java.time.ZoneId.of("America/Sao_Paulo"));
 
     private static LancamentoDto compra(String material, long valor, StatusLancamento status) {
         return new LancamentoDto(null, TipoLancamento.COMPRA, HOJE, null, material, "Siderúrgica Teste",
