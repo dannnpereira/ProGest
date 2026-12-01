@@ -1,6 +1,7 @@
 package com.progest.Backend_api.controller;
 
 import com.progest.Backend_api.config.ErpAuthInterceptor;
+import com.progest.Backend_api.config.TokenAuthInterceptor;
 import com.progest.Backend_api.dto.LoginRequest;
 import com.progest.Backend_api.dto.SessaoErpResponse;
 import com.progest.Backend_api.dto.UsuarioErpResponse;
@@ -39,6 +40,6 @@ public class ErpAuthController {
     @DeleteMapping("/api/erp/sessao")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void sair(HttpServletRequest request) {
-        sessoes.sair(ErpAuthInterceptor.tokenDe(request));
+        sessoes.sair(TokenAuthInterceptor.tokenDe(request));
     }
 }
