@@ -1,6 +1,6 @@
 package com.progest.Backend_api.controller;
 
-import com.progest.Backend_api.config.ErpAuthInterceptor;
+import com.progest.Backend_api.config.TokenAuthInterceptor;
 import com.progest.Backend_api.dto.CadastroRequest;
 import com.progest.Backend_api.dto.DisponibilidadeRequest;
 import com.progest.Backend_api.dto.DisponibilidadeResponse;
@@ -57,7 +57,7 @@ public class AuthController {
     @PostMapping("/sair")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void sair(HttpServletRequest request) {
-        sessoes.sair(ErpAuthInterceptor.tokenDe(request));
+        sessoes.sair(TokenAuthInterceptor.tokenDe(request));
     }
 
     // "Esqueceu a senha?": sempre 202, com ou sem conta, para nao revelar quem e cliente

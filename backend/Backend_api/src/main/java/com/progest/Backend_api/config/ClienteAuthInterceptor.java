@@ -1,17 +1,17 @@
 package com.progest.Backend_api.config;
 
+import com.progest.Backend_api.model.Cliente;
 import com.progest.Backend_api.services.SessaoClienteService;
 
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import java.util.Optional;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
-import org.springframework.web.servlet.HandlerInterceptor;
 
 // Área do cliente do site (/api/conta/**): exige o token da sessão do cliente.
+// Herda de TokenAuthInterceptor os passos comuns; aqui fica só como achar o cliente.
+// Não sobrescreve motivoDeAcessoNegado: todo cliente logado acessa a própria conta.
 @Component
-public class ClienteAuthInterceptor implements HandlerInterceptor {
+public class ClienteAuthInterceptor extends TokenAuthInterceptor<Cliente> {
 
     public static final String ATRIBUTO_CLIENTE = "clienteLogado";
 
@@ -22,19 +22,12 @@ public class ClienteAuthInterceptor implements HandlerInterceptor {
     }
 
     @Override
-    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
-            throws Exception {
-        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
-            return true;
-        }
-        var cliente = sessoes.clienteDoToken(ErpAuthInterceptor.tokenDe(request));
-        if (cliente.isEmpty()) {
-            response.setStatus(HttpStatus.UNAUTHORIZED.value());
-            response.setContentType("application/json;charset=UTF-8");
-            response.getWriter().write("{\"message\":\"Sessão expirada. Entre novamente.\"}");
-            return false;
-        }
-        request.setAttribute(ATRIBUTO_CLIENTE, cliente.get());
-        return true;
+    protected Optional<Cliente> buscarUsuario(String token) {
+        return sessoes.clienteDoToken(token);
+    }
+
+    @Override
+    protected String nomeDoAtributo() {
+        return ATRIBUTO_CLIENTE;
     }
 }
