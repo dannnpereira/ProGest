@@ -31,6 +31,12 @@
   <button type="button" class="scrim" aria-label="Fechar menu" (click)="menuAberto.set(false)"></button>
 
   <div class="main">
+    @if (sessao.demonstracao()) {
+      <p class="demo-aviso" role="note">
+        <span><strong>Demonstração.</strong> Os dados são fictícios e nada é salvo: pode clicar em tudo.</span>
+        <button type="button" (click)="sair()">Sair da demonstração</button>
+      </p>
+    }
     <header class="top">
       <button type="button" class="btn-icon top-menu" aria-label="Abrir menu" (click)="menuAberto.set(true)">
         <app-icone nome="menu" [tamanho]="22" />

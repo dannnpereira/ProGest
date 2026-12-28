@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { exigeLogin, paraTelaInicial, somenteAdmin, somenteDeslogado } from './core/sessao.guard';
+import { abrirDemonstracao, exigeLogin, paraTelaInicial, somenteAdmin, somenteDeslogado } from './core/sessao.guard';
 import { Layout } from './layout/layout';
 
 export const routes: Routes = [
@@ -8,6 +8,12 @@ export const routes: Routes = [
     title: 'Entrar | ProGest',
     canActivate: [somenteDeslogado],
     loadComponent: () => import('./paginas/login/login').then(m => m.Login),
+  },
+  {
+    // Só o guard: abre a demonstração e manda para a primeira tela
+    path: 'demonstracao',
+    canActivate: [abrirDemonstracao],
+    children: [],
   },
   {
     // Todas as telas do painel ficam dentro do layout (menu + topo) e exigem login

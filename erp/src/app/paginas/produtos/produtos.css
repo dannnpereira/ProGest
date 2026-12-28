@@ -51,7 +51,7 @@ tr.editando { background: var(--accent-soft); }
 .sim-total-row span { font-family: var(--mono); font-size: 11px; color: var(--ink-2); }
 
 @media (max-width: 1100px) {
-  .grade { grid-template-columns: 1fr; }
+  .grade { grid-template-columns: minmax(0, 1fr); }
   .lateral { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 }
 
