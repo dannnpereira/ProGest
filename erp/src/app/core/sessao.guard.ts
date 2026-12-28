@@ -22,5 +22,15 @@ export const somenteDeslogado: CanActivateFn = () => {
   return sessao.logado() ? inject(Router).createUrlTree([telaInicial(sessao.perfil())]) : true;
 };
 
+/**
+ * /demonstracao: link público que abre o painel com dados fictícios.
+ * Quem já está logado continua na própria conta.
+ */
+export const abrirDemonstracao: CanActivateFn = () => {
+  const sessao = inject(SessaoService);
+  if (!sessao.logado()) sessao.entrarNaDemonstracao();
+  return inject(Router).createUrlTree([telaInicial(sessao.perfil())]);
+};
+
 /** Endereço vazio (/erp/): abre a tela inicial do perfil. */
 export const paraTelaInicial: RedirectFunction = () => telaInicial(inject(SessaoService).perfil());

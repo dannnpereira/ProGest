@@ -1,5 +1,5 @@
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
-import { Injectable, computed, inject, signal } from '@angular/core';
+import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 
@@ -22,6 +22,8 @@ interface SessaoGuardada {
   token: string;
   expiraEm: string;
   usuario: UsuarioErp;
+  /** Acesso de demonstração: dados fictícios, sem servidor (ver demo/demo.interceptor.ts) */
+  demonstracao?: boolean;
 }
 
 // Fora do prefixo "progest-erp:" de propósito: "Restaurar dados de exemplo"
@@ -38,6 +40,7 @@ const CHAVE = 'progest-erp-sessao';
 export class SessaoService {
   private http = inject(HttpClient);
   private router = inject(Router);
+  private documento = inject(DOCUMENT);
 
   private sessao = signal<SessaoGuardada | null>(lerGuardada());
   private conferida = false;
@@ -47,6 +50,7 @@ export class SessaoService {
   // Sem perfil (sessão de versão antiga) vale o mais restrito até o servidor confirmar
   readonly perfil = computed<PerfilErp>(() => this.usuario()?.perfil ?? 'FUNCIONARIO');
   readonly ehAdmin = computed(() => this.perfil() === 'ADMIN');
+  readonly demonstracao = computed(() => this.sessao()?.demonstracao === true);
 
   get token(): string | null {
     return this.sessao()?.token ?? null;
@@ -67,6 +71,26 @@ export class SessaoService {
   }
 
   /**
+   * Abre o painel com dados fictícios, sem senha e sem servidor. Vale só nesta aba.
+   * O "token" não existe no backend: se um dia escapasse, seria recusado.
+   */
+  entrarNaDemonstracao(): void {
+    const demo: SessaoGuardada = {
+      token: 'demonstracao',
+      expiraEm: new Date(Date.now() + 12 * 3_600_000).toISOString(),
+      usuario: { id: 0, nome: 'Visitante', email: 'dados fictícios', perfil: 'ADMIN' },
+      demonstracao: true,
+    };
+    try {
+      sessionStorage.setItem(CHAVE, JSON.stringify(demo));
+    } catch {
+      // sem armazenamento: a demonstração vale até recarregar a página
+    }
+    this.sessao.set(demo);
+    this.conferida = true;
+  }
+
+  /**
    * Confirma com o backend, uma vez por carregamento, que o token guardado ainda vale
    * (o backend esquece as sessões quando reinicia). Se o servidor estiver fora do ar,
    * mantém a sessão para o painel continuar abrindo.
@@ -77,7 +101,7 @@ export class SessaoService {
       this.encerrarLocal();
       return false;
     }
-    if (this.conferida) return true;
+    if (this.conferida || this.demonstracao()) return true;
     try {
       const usuario = await firstValueFrom(this.http.get<UsuarioErp>('/api/erp/sessao'));
       this.sessao.update(s => (s ? { ...s, usuario } : s));
@@ -93,6 +117,13 @@ export class SessaoService {
   }
 
   async sair(): Promise<void> {
+    if (this.demonstracao()) {
+      this.encerrarLocal();
+      // Recarrega a página para nenhum dado fictício continuar na memória
+      // se a próxima pessoa entrar com uma conta de verdade.
+      this.documento.location.assign(new URL('login', this.documento.baseURI).href);
+      return;
+    }
     if (this.token) {
       try {
         await firstValueFrom(this.http.delete('/api/erp/sessao'));
@@ -113,11 +144,12 @@ export class SessaoService {
 
   private expirou(): boolean {
     const s = this.sessao();
-    return !!s && new Date(s.expiraEm).getTime() <= Date.now();
+    return !!s && !s.demonstracao && new Date(s.expiraEm).getTime() <= Date.now();
   }
 
   private encerrarLocal(): void {
-    limparGuardada();
+    // A demonstração só existe nesta aba: não apaga o login guardado de quem trabalha
+    limparGuardada(this.demonstracao());
     this.sessao.set(null);
     this.conferida = false;
   }
@@ -132,10 +164,10 @@ function lerGuardada(): SessaoGuardada | null {
   }
 }
 
-function limparGuardada(): void {
+function limparGuardada(soDestaAba = false): void {
   try {
-    localStorage.removeItem(CHAVE);
     sessionStorage.removeItem(CHAVE);
+    if (!soDestaAba) localStorage.removeItem(CHAVE);
   } catch {
     // nada a fazer
   }

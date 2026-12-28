@@ -30,6 +30,16 @@
 .nav-exit { margin: 0 10px 14px; width: auto; border-top: 1px solid #2c323a; border-radius: 0; padding-top: 18px; }
 .nav-exit:hover { border-radius: 8px; }
 
+/* ---------- Aviso da demonstração ---------- */
+.demo-aviso {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 14px; margin: 0; padding: 8px 16px;
+  background: var(--accent); color: var(--ink); font-size: 13px; line-height: 1.4; text-align: center;
+}
+.demo-aviso button {
+  padding: 4px 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: 600;
+  text-decoration: underline; cursor: pointer;
+}
+
 /* ---------- Barra superior ---------- */
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .top {

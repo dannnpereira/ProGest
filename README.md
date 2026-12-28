@@ -55,6 +55,7 @@ O endereço da EC2 é um Elastic IP: não muda quando a instância reinicia. Ele
 - **Produtos e Valores:** produtos do site, tabela de preços por combinação e regras de desconto/parcelas
 - **Financeiro:** contas a receber, compras de material, saídas, fluxo de caixa e comparativo mensal
 - Perfis **Administrador** (tudo) e **Funcionário** (só Produção e Entregas)
+- **Demonstração** (`/demonstracao` ou "Explorar demonstração" no login): abre o painel sem senha, com dados fictícios que ficam só na aba. Nenhuma chamada chega à API ([`erp/src/app/demo/`](erp/src/app/demo/))
 
 **API** ([`backend/Backend_api/`](backend/Backend_api/)): Java 21 e Spring Boot. Calcula orçamentos, guarda pedidos e controla o acesso de clientes e da equipe.
 

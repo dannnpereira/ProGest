@@ -104,6 +104,12 @@
         </button>
       </form>
 
+      <!-- Link comum (sem routerLink) de propósito: recarrega a página e começa com a memória limpa -->
+      <a class="btn btn--lg demo" href="demonstracao" aria-describedby="demo-ajuda">
+        <app-icone nome="olho" [tamanho]="18" /> Explorar demonstração
+      </a>
+      <p id="demo-ajuda" class="ajuda ajuda--demo">Sem senha e com dados fictícios. Nada do que você fizer é salvo.</p>
+
       <p class="ajuda">Esqueceu a senha? Peça ao administrador do sistema para redefinir.</p>
 
       <a class="voltar-site" href="/">

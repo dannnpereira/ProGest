@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { Icone } from '../../shared/icone';
 import { AvisosService } from '../../core/avisos.service';
+import { SessaoService } from '../../core/sessao.service';
 import { gravar, ler, limparTudo } from '../../core/armazenamento';
 
 interface Empresa {
@@ -32,8 +33,10 @@ const EMPRESA_PADRAO = (): Empresa => ({
 })
 export class Configuracoes {
   private avisos = inject(AvisosService);
+  /** Na demonstração, não lê nem altera o que a equipe guardou neste navegador */
+  private demo = inject(SessaoService).demonstracao();
 
-  protected empresa = signal<Empresa>(ler('empresa', EMPRESA_PADRAO));
+  protected empresa = signal<Empresa>(this.demo ? EMPRESA_PADRAO() : ler('empresa', EMPRESA_PADRAO));
   protected confirmandoReset = signal(false);
 
   campo(chave: keyof Empresa, e: Event): void {
@@ -42,12 +45,12 @@ export class Configuracoes {
   }
 
   salvar(): void {
-    gravar('empresa', this.empresa());
+    if (!this.demo) gravar('empresa', this.empresa());
     this.avisos.mostrar({ texto: 'Dados da empresa salvos.' });
   }
 
   restaurar(): void {
-    limparTudo();
+    if (!this.demo) limparTudo();
     // Recarrega para todos os serviços voltarem aos dados de exemplo
     window.location.reload();
   }

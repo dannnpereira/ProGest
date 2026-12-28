@@ -7,6 +7,7 @@ import { Orcamento as ValoresOrcamento, PedidoOrcamento, ProdutosService } from 
 import { ClienteErp, ClientesService, LinkSenha, mensagemDeErro } from '../../core/clientes.service';
 import { AvisosService } from '../../core/avisos.service';
 import { SessaoService } from '../../core/sessao.service';
+import { CPF_DEMO } from '../../demo/cpf-demo';
 import { Categoria, Produto } from '../../core/modelos';
 import {
   cpfValido, emailValido, mascaraCep, mascaraCpf, mascaraTelefone, somenteDigitos, telefoneValido,
@@ -38,6 +39,7 @@ export class Orcamento {
   private clientesSvc = inject(ClientesService);
   private avisos = inject(AvisosService);
   private sessao = inject(SessaoService);
+  protected readonly cpfDemo = this.sessao.demonstracao() ? CPF_DEMO : null;
   private http = inject(HttpClient);
 
   protected readonly moeda = moeda;

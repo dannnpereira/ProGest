@@ -27,6 +27,9 @@
             <app-icone nome="documento" [tamanho]="15" /> Sem cadastro
           </button>
         </div>
+        @if (cpfDemo && modo() === 'cpf' && !cliente()) {
+          <p class="card-sub">Na demonstração, experimente o CPF {{ cpfDemo }}.</p>
+        }
 
         @if (cliente(); as c) {
           <!-- Cliente escolhido -->
